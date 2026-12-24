@@ -129,6 +129,9 @@ export const publicProcedure = t.procedure.use(({ ctx, next, path, getRawInput }
   return next()
 });
 
+/** Same as publicProcedure, but the input is not saved in the logs. For large inputs, such as audio */
+export const publicProcedureWithoutLogs = t.procedure;
+
 /**
  * Protected (authenticated) procedure
  *
