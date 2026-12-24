@@ -35,9 +35,8 @@ NurseO is one website with several areas:
 | **EMR** | Students | Open a patient's chart and document care | `/nurseo/nurseo_emr` |
 | **Med Admin** | Students | A simulated medication cart: find which drawer and slot a medication is in | `/nurseo/nurseo_med` |
 | **Case Study** | Students | The EMR with Google sign-in, for work outside the lab | `/nurseo/casestudy` |
-| **Grad** | Graduate students | The EMR plus writing medication, lab, and imaging orders | `/nurseo/grad` |
 
-Case Study and Grad need [extra setup](#case-study-and-grad).
+Case Study needs [extra setup](#case-study).
 
 **Students can:**
 
@@ -51,7 +50,7 @@ Case Study and Grad need [extra setup](#case-study-and-grad).
 
 - Reuse one patient template for a whole class
 - Limit patients to certain courses and lab stations
-- See the charts of students who used Case Study or Grad, and reset them (**Student Tracker**)
+- See the charts of students who used Case Study, and reset them (**Student Tracker**)
 - Watch the activity of students signed in with Google as it happens (**Live Monitor**)
 
 **Before you choose NurseO:** it is free and open source, so you can change it to fit your program. There is no official support channel, so someone at your school needs to be comfortable maintaining it.
@@ -75,7 +74,7 @@ It depends on how the student signs in:
 | --- | --- |
 | **Anonymous** | Nothing is saved. Good for quick practice. |
 | **Badge number** | Work is saved to the badge. Using the same badge reopens the same chart; a new badge gets a fresh copy. |
-| **Google (Case Study or Grad)** | Work is saved to the student's Google account. Signing in again reopens the same chart. |
+| **Google (Case Study)** | Work is saved to the student's Google account. Signing in again reopens the same chart. |
 
 Badge numbers have no password, so anyone who enters a student's badge number can open that student's chart.
 
@@ -232,13 +231,12 @@ A new installation includes about 80 medications and ready-made vitals, assessme
 - **Hide the birth year.** The **Date Format** option can show `01/24/xxxx`, so the scenario does not go out of date.
 - **Test as a student.** Before class, open each patient anonymously at the station where it will be used.
 
-### Case Study and Grad
+### Case Study
 
-These two areas have extra requirements:
+Case Study has extra requirements:
 
-- They always use the location with Id `14`. That location must exist and have your courses assigned to it.
+- It always uses the location with Id `14`. That location must exist and have your courses assigned to it.
 - Students need Google sign-in, so complete the [full installation](#full-installation).
-- Diagnosis search in Grad uses ICD-10 codes, which are not included. Load them into the `ICD_10` table (columns `code` and `description`) from the [CDC's ICD-10-CM files](https://www.cdc.gov/nchs/icd/icd-10-cm/files.html).
 
 ## Looking after your installation
 
