@@ -31,6 +31,7 @@ services:
       - MARIADB_DATABASE=NurseO
     volumes:
       - ./NurseO/prisma:/docker-entrypoint-initdb.d/
+      - nurseo_db_data:/var/lib/mysql
 
   phpmyadmin:
     image: phpmyadmin
@@ -39,4 +40,7 @@ services:
       - 9090:80
     environment:
       - PMA_HOST=db
+
+volumes:
+  nurseo_db_data:
       
