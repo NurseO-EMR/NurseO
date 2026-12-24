@@ -3,6 +3,7 @@ import { Background } from '~/components/common/Background';
 import { faArrowLeftLong } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { api } from '~/utils/api';
+import { handleSessionExpired } from '~/services/SessionExpired';
 import { GlobalContext } from '~/services/State';
 import { useRouter } from 'next/navigation';
 import { Announcement, broadcastAnnouncement } from '~/services/AnnouncementService';
@@ -18,7 +19,16 @@ export default function SelectPatient() {
 
     const onClickHandler = async (index: number) => {
         const patientBasicInfo = patients.data![index]!
-        const patient = await getPatientMutation.mutateAsync({ barcode: patientBasicInfo.barcode, locationId, studentId })
+        let patient
+        try {
+            patient = await getPatientMutation.mutateAsync({ barcode: patientBasicInfo.barcode, locationId, studentId })
+        } catch (e) {
+            if (await handleSessionExpired(e)) {
+                broadcastAnnouncement("Your session has expired, please sign in again", Announcement.error)
+                router.push("/grad/")
+            } else broadcastAnnouncement("Error while getting patient", Announcement.error)
+            return
+        }
         if (!patient) { broadcastAnnouncement("Error while getting patient", Announcement.error); return }
         setPatient(patient)
         router.push("/grad/StudentView/Dashboard")

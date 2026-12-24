@@ -4,6 +4,7 @@ import SignInButton from '~/components/EMR/Form/SignInButton';
 import { GlobalContext } from '~/services/State';
 import { useRouter } from 'next/navigation'
 import { api } from '~/utils/api';
+import { handleSessionExpired } from '~/services/SessionExpired';
 
 
 export default function SelectPatient() {
@@ -26,7 +27,16 @@ export default function SelectPatient() {
 
     const onClickHandler = async (wait: () => void, keepGoing: () => void) => {
         wait();
-        const patient = await patientMutation.mutateAsync({ barcode: barcode, locationId, studentId })
+        let patient
+        try {
+            patient = await patientMutation.mutateAsync({ barcode: barcode, locationId, studentId })
+        } catch (e) {
+            const isExpired = await handleSessionExpired(e)
+            keepGoing()
+            setError(isExpired ? "Your session has expired. Please go back to the Case Study page and sign in again." : "Error: Something went wrong, please try again")
+            return
+        }
+
         if (patient) {
             setPatient(patient)
             router.push("/nurseo_emr/StudentView/Dashboard")
@@ -60,7 +70,7 @@ export default function SelectPatient() {
                             aria-describedby='error'
                         /><br />
                         <SignInButton onClick={onClickHandler} />
-                        <div id="error">{error}</div>
+                        <div id="error" role="alert">{error}</div>
                     </form>
                 </div>
             </div>

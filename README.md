@@ -74,8 +74,10 @@ It depends on how the student signs in:
 | Sign-in | What happens |
 | --- | --- |
 | **Anonymous** | Nothing is saved. Good for quick practice. |
-| **Badge number only** | Work is saved to a new copy, but opening the patient again starts another fresh copy. Good for one-session labs. |
-| **Google (Case Study or Grad)** | The same copy reopens, so the student can continue later. |
+| **Badge number** | Work is saved to the badge. Using the same badge reopens the same chart; a new badge gets a fresh copy. |
+| **Google (Case Study or Grad)** | Work is saved to the student's Google account. Signing in again reopens the same chart. |
+
+Badge numbers have no password, so anyone who enters a student's badge number can open that student's chart.
 
 ## Quick look (no Google account needed)
 
