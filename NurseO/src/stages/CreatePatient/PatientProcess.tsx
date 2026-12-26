@@ -3,7 +3,7 @@ import { Stages } from "~/components/Admin/Stages/Stages";
 import { Step } from "~/components/Admin/Steps/Step";
 import { Steps } from "~/components/Admin/Steps/Steps";
 import { AllergiesStage } from "./AllergiesStage";
-import { type BasicInfo, BasicInfoStage } from "./BasicInfoStage";
+import { type BasicInfo, BasicInfoStage, convertDateToValue } from "./BasicInfoStage";
 import { ChartingStage } from "./ChartingStage";
 import { CustomOrdersStage } from "./CustomOrdersStage";
 import { FlagsStage } from "./FlagsStage";
@@ -30,7 +30,8 @@ type Props = {
 export function PatientProcess(props: Props) {
 
 
-    const [dob, setDOB] = useState("")
+    // Starts with the saved date so it isn't erased when step 2 is opened without going through step 1
+    const [dob, setDOB] = useState(convertDateToValue(props.initialPatient.dob))
     const [patient, setPatient] = useState(props.initialPatient);
 
     const onNextClickHandler = () => {

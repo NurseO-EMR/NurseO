@@ -84,8 +84,12 @@ export function BasicInfoStage(props: Props) {
 }
 
 
-function convertDateToValue(date: string) {
+export function convertDateToValue(date: string) {
+    // Already in the format the date input needs. new Date() would read it as UTC and move it back a day in US time zones
+    if (/^\d{4}-\d{2}-\d{2}$/.test(date)) return date;
+
     const stars = date.replaceAll("x", "1");
     const d = new Date(stars);
+    if (Number.isNaN(d.getTime())) return "";
     return `${d.getFullYear()}-${(d.getMonth() + 1).toString().padStart(2, "0")}-${d.getDate().toString().padStart(2, "0")}`
 }
