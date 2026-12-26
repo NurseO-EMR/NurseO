@@ -24,12 +24,14 @@ type RecorderState = {
     isUploadDelayed: boolean
 }
 
+type OpenPatient = { id: number, name: string }
+
 type Recording = {
     client: ApiClient
     /** Null until the server has a file for it */
     id: string | null
     /** Null until a chart is opened */
-    patientName: string | null
+    patient: OpenPatient | null
     mimeType: MimeType
     startedAt: number
     recorder: MediaRecorder
@@ -45,7 +47,7 @@ type Recording = {
 const idleState: RecorderState = { status: "idle", isUploadDelayed: false }
 let state = idleState
 let current: Recording | null = null
-let openPatientName: string | null = null
+let openPatient: OpenPatient | null = null
 let isStartCancelled = false
 const listeners = new Set<() => void>()
 
@@ -79,15 +81,15 @@ export async function startRecording(client: ApiClient) {
     }
 }
 
-/** Call this when the student moves to another page or patient. patientName is null when no chart is open.
+/** Call this when the student moves to another page or patient. patient is null when no chart is open.
  * A recording belongs to one patient: it takes the first chart that is opened, and ends when that chart is closed */
-export function onPageChange(isInEMR: boolean, patientName: string | null) {
-    const isChartClosed = openPatientName !== null && openPatientName !== patientName
-    openPatientName = patientName
+export function onPageChange(isInEMR: boolean, patient: OpenPatient | null) {
+    const isChartClosed = openPatient !== null && openPatient.id !== patient?.id
+    openPatient = patient
 
     if (!isInEMR || isChartClosed) void stopRecording()
-    else if (current?.recorder.state === "recording" && current.patientName === null && patientName !== null) {
-        current.patientName = patientName
+    else if (current?.recorder.state === "recording" && current.patient === null && patient !== null) {
+        current.patient = patient
         upload(current).catch(() => undefined)
     }
 }
@@ -118,7 +120,7 @@ function record(client: ApiClient, stream: MediaStream, mimeType: MimeType) {
     let resolveFinished: () => void
 
     const recording: Recording = {
-        client, id: null, patientName: openPatientName, mimeType, startedAt: Date.now(),
+        client, id: null, patient: openPatient, mimeType, startedAt: Date.now(),
         recorder, queue: [], savedBytes: 0, uploading: null, stoppedAt: null,
         finished: new Promise(resolve => resolveFinished = resolve)
     }
@@ -146,6 +148,9 @@ async function save(recording: Recording) {
     setState({ ...state, status: "saving" })
     try {
         await upload(recording)
+        // The audio is safe at this point. If this fails, the server notices by itself after a while that the recording ended
+        if (recording.id) await recording.client.emr.student_finishRecording
+            .mutate({ recordingId: recording.id }, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) }).catch(() => undefined)
         current = null
         setState(idleState)
         broadcastAnnouncement("Recording saved", Announcement.success)
@@ -158,7 +163,7 @@ async function save(recording: Recording) {
 function upload(recording: Recording) {
     recording.uploading ??= (async () => {
         // Started from the login screen and no chart was opened yet
-        if (recording.patientName === null && recording.stoppedAt === null) return
+        if (recording.patient === null && recording.stoppedAt === null) return
 
         recording.id ??= await createOnServer(recording)
         const id = recording.id
@@ -174,7 +179,8 @@ function upload(recording: Recording) {
 
 async function createOnServer(recording: Recording) {
     return await withRetry(recording, signal => recording.client.emr.student_startRecording.mutate({
-        patientName: recording.patientName,
+        patientName: recording.patient?.name ?? null,
+        patientId: recording.patient?.id ?? null,
         startedMsAgo: Date.now() - recording.startedAt,
         mimeType: recording.mimeType
     }, { signal }))

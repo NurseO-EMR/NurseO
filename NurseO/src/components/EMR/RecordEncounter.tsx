@@ -27,8 +27,8 @@ export function RecordEncounter() {
 
     // Tells the recorder which patient a recording belongs to, and when their chart is closed
     const isInEMR = pathname.startsWith("/nurseo_emr")
-    const openPatientName = pathname.startsWith("/nurseo_emr/StudentView") && patient.name ? patient.name : null
-    useEffect(() => onPageChange(isInEMR, openPatientName), [isInEMR, openPatientName])
+    const isChartOpen = pathname.startsWith("/nurseo_emr/StudentView") && patient.name.length > 0
+    useEffect(() => onPageChange(isInEMR, isChartOpen ? { id: patient.dbId, name: patient.name } : null), [isInEMR, isChartOpen, patient.dbId, patient.name])
 
     const onDiscardHandler = () => {
         if (confirm("Discard the part of the recording that was not saved?")) discardUnsaved()
