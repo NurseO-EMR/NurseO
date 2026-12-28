@@ -39,7 +39,7 @@ export function OrdersStage(props: Props) {
     const onOrderAddClickHandler = () => {
 
         //check if there is med 
-        if (!id) { broadcastAnnouncement("No med selected", Announcement.error); return; }
+        if (!id || id === -1) { broadcastAnnouncement("No med selected", Announcement.error); return; }
         if (orderType === OrderType.NA) { broadcastAnnouncement("must select order type", Announcement.error); return; }
         if (!meds) return
 
