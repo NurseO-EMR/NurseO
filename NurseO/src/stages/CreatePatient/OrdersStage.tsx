@@ -151,7 +151,7 @@ export function OrdersStage(props: Props) {
                     </Select>
 
                     <div className="grid items-center">
-                        <Button className="bg-red py-0" onClick={() => setShowMar(true)}>Add/Edit Mar Record</Button>
+                        <Button type="button" className="bg-red py-0" onClick={() => setShowMar(true)}>Add/Edit Mar Record</Button>
                     </div>
 
                     <Input label="Notes" onChange={e => setNotes(e.currentTarget.value)} value={notes} optional />

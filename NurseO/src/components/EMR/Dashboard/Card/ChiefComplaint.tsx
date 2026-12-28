@@ -32,7 +32,7 @@ export function ChiefComplaintCard(props: Props) {
                 <DialogTitle>Edit Chief Complaint</DialogTitle>
             <div>
                 <TextArea vertical label="Enter Chief Complaint" value={cc} onChange={e => setCC(e.currentTarget.value)} />
-                    <DialogClose className="w-full">
+                    <DialogClose asChild>
                         <Button onClick={onEditClickHandler} className="bg-primary mt-4 w-10/12 mx-auto block h-14">Submit</Button>
                     </DialogClose>
             </div>
