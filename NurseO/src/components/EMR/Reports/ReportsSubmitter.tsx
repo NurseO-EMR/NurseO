@@ -13,6 +13,7 @@ import { GlobalContext } from "~/services/State"
 import { Announcement, broadcastAnnouncement } from "~/services/AnnouncementService"
 import Image from "next/image"
 import { signInState } from "~/types/flags"
+import { getTodaysDateAsString } from "~/services/Util"
 import { useRouter } from "next/navigation"
 
 type Props = React.HTMLAttributes<HTMLDivElement> & {
@@ -21,6 +22,9 @@ type Props = React.HTMLAttributes<HTMLDivElement> & {
     viewPageURL: string
 }
 
+// the time and date are added on save, so the values always get the ones shown on the screen
+type ReportEntry = Omit<StudentReport, "date" | "time">
+
 export default function ReportsSubmitter(props: Props) {
 
     const { data: reportSets, isLoading } = api.emr.student_getReportSets.useQuery({ reportType: props.reportType })
@@ -28,12 +32,13 @@ export default function ReportsSubmitter(props: Props) {
     const { patient, setPatient, studentId } = useContext(GlobalContext)
     const router = useRouter()
 
-    const [studentReportsMap, setStudentReportsMap] = useState<Map<string, StudentReport>>(new Map())
-    const [date, setDate] = useState(new Date().toISOString().split("T")[0]!)
+    const [studentReportsMap, setStudentReportsMap] = useState<Map<string, ReportEntry>>(new Map())
+    const [date, setDate] = useState(getTodaysDateAsString())
     const [time, setTime] = useState("")
 
     const onSubmitHandler = async () => {
-        const studentsReportsArray = [...studentReportsMap.values()]
+        if (studentReportsMap.size > 0 && (!date || !time)) return broadcastAnnouncement("Please enter the date and time", Announcement.error)
+        const studentsReportsArray: StudentReport[] = [...studentReportsMap.values()].map(report => ({ ...report, date, time }))
         if (studentId !== signInState.anonymousSignIn.valueOf()) {
             const { err } = await reportSubmitMutation.mutateAsync({ patientId: patient.dbId, studentReports: studentsReportsArray })
             if (err) return broadcastAnnouncement(err, Announcement.error)
@@ -48,25 +53,14 @@ export default function ReportsSubmitter(props: Props) {
 
     const onChangeHandler = (setName: string, fieldName: string, value: string) => {
         const keySyntax = `${setName}-${fieldName}`
-        const studentReport: StudentReport = {
-            date,
+        const studentReport: ReportEntry = {
             reportType: props.reportType,
-            time: time,
             setName: setName,
             fieldName: fieldName,
             value: value
         }
-        const report = studentReportsMap.get(keySyntax)
-        if (!report) {
-            studentReportsMap.set(keySyntax, studentReport)
-        } else {
-            if (value.length === 0) {
-                studentReportsMap.delete(keySyntax)
-            } else {
-                report.value = value
-                studentReportsMap.set(keySyntax, report)
-            }
-        }
+        if (value.length === 0) studentReportsMap.delete(keySyntax)
+        else studentReportsMap.set(keySyntax, studentReport)
 
         setStudentReportsMap(studentReportsMap)
     }

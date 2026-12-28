@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { Input } from "~/components/common/ui/input"
 import { Label } from "~/components/common/ui/label"
 import { Select } from "~/components/common/ui/select"
@@ -14,15 +14,11 @@ type Props = {
 
 export function ReportSelectInput(props: Props) {
     const [showEmptyTextBox, setShowEmptyTextBox] = useState(false)
-    const [emptyTextBoxValue, setEmptyTextBoxValue] = useState("")
-
-    useEffect(() => {
-        props.onChange(emptyTextBoxValue)
-    }, [emptyTextBoxValue, props])
 
     const onChangeHandler = (value: string) => {
         if (value.includes("(X)")) {
             setShowEmptyTextBox(true)
+            props.onChange("") // the explanation is the value
         }
         else {
             setShowEmptyTextBox(false)
@@ -61,7 +57,7 @@ export function ReportSelectInput(props: Props) {
             {showEmptyTextBox &&
                 <div key={`${props.id}-emptyBox`} className="">
                     <Label htmlFor={`${props.id}-emptyBox`} className="text-sm font-medium">Explain</Label>
-                    <Input id={`${props.id}-emptyBox`} disabled={props.disabled} aria-label={`${props.field.name} - Abnormal - Explain`} onChange={e => setEmptyTextBoxValue(e.currentTarget.value)} />
+                    <Input id={`${props.id}-emptyBox`} disabled={props.disabled} aria-label={`${props.field.name} - Abnormal - Explain`} onChange={e => props.onChange(e.currentTarget.value)} />
                 </div>
             }
         </div>
