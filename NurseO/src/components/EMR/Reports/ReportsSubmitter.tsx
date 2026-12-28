@@ -90,7 +90,8 @@ export default function ReportsSubmitter(props: Props) {
                     </TabsList>
 
                     {reportSets?.map((set) => (
-                        <TabsContent value={set.name} id={`${set.name}-panel`} role="tabpanel" className="mt-6" key={set.name}>
+                        // forceMount keeps the closed tabs on the page (hidden), otherwise their answers are cleared
+                        <TabsContent value={set.name} id={`${set.name}-panel`} role="tabpanel" forceMount className="mt-6 data-[state=inactive]:hidden" key={set.name}>
                             <div className="space-y-8">
 
                                 {set.image && set.imageAlt ?
