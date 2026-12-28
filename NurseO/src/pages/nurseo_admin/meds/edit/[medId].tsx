@@ -14,6 +14,8 @@ import { api } from "~/utils/api";
 import { Announcement, broadcastAnnouncement } from "~/services/AnnouncementService";
 
 
+type LocationEdit = { drawer?: string, slot?: string, type?: string, dose?: string, barcode?: string }
+
 export default function EditMedPage() {
     const router = useRouter()
     const medId = parseInt(router.query.medId as string)
@@ -24,7 +26,9 @@ export default function EditMedPage() {
 
     const [brandName, setBrandName] = useState("")
     const [genericName, setGenericName] = useState("")
-    const [locations, setLocations] = useState([...(data?.locations ?? [])])
+    // what was typed in the locations table, by location id. The loaded data stays as is so the two can be compared on save
+    const [locationEdits, setLocationEdits] = useState<Record<number, LocationEdit>>({})
+    const locations = data?.locations.map(l => ({ ...l, ...locationEdits[l.id] }))
     const [saveText, setSaveText] = useState("Save")
 
     useEffect(() => {
@@ -34,11 +38,8 @@ export default function EditMedPage() {
         setGenericName(genericName)
     }, [data?.med, isLoading])
 
-    const onLocationChangeHandler = (index: number, key: string, value: string) => {
-        if (!locations) return;
-        // @ts-expect-error the key and object must be defined and this issue is related to the signature of the index. This code is safe.
-        locations[index][key] = value
-        setLocations([...locations])
+    const onLocationChangeHandler = (locationId: number, key: keyof LocationEdit, value: string) => {
+        setLocationEdits({ ...locationEdits, [locationId]: { ...locationEdits[locationId], [key]: value } })
     }
 
 
@@ -68,7 +69,8 @@ export default function EditMedPage() {
             somethingHappened = true;
         }
 
-        if (!somethingHappened) broadcastAnnouncement("No Changes Detected", Announcement.info)
+        if (somethingHappened) await refetch() // so the next save compares with what was just saved
+        else broadcastAnnouncement("No Changes Detected", Announcement.info)
 
         setSaveText("Save")
     }
@@ -109,11 +111,11 @@ export default function EditMedPage() {
                         return <Tr key={i}>
                             <Td>{l.building}</Td>
                             <Td>{l.station}</Td>
-                            <Td><Input label="Drawer" hideLabel value={l.drawer} onChange={e => onLocationChangeHandler(i, "drawer", e.currentTarget.value)} /></Td>
-                            <Td><Input label="Slot" hideLabel value={l.slot} onChange={e => onLocationChangeHandler(i, "slot", e.currentTarget.value)} /></Td>
-                            <Td><Input label="Type" hideLabel value={l.type} onChange={e => onLocationChangeHandler(i, "type", e.currentTarget.value)} /></Td>
-                            <Td><Input label="Dose" hideLabel value={l.dose} onChange={e => onLocationChangeHandler(i, "dose", e.currentTarget.value)} /></Td>
-                            <Td><Input label="Barcode" hideLabel value={l.barcode} onChange={e => onLocationChangeHandler(i, "barcode", e.currentTarget.value)} /></Td>
+                            <Td><Input label="Drawer" hideLabel value={l.drawer} onChange={e => onLocationChangeHandler(l.id, "drawer", e.currentTarget.value)} /></Td>
+                            <Td><Input label="Slot" hideLabel value={l.slot} onChange={e => onLocationChangeHandler(l.id, "slot", e.currentTarget.value)} /></Td>
+                            <Td><Input label="Type" hideLabel value={l.type} onChange={e => onLocationChangeHandler(l.id, "type", e.currentTarget.value)} /></Td>
+                            <Td><Input label="Dose" hideLabel value={l.dose} onChange={e => onLocationChangeHandler(l.id, "dose", e.currentTarget.value)} /></Td>
+                            <Td><Input label="Barcode" hideLabel value={l.barcode} onChange={e => onLocationChangeHandler(l.id, "barcode", e.currentTarget.value)} /></Td>
                             <td><button className="bg-red text-white px-4 py-2 mx-auto w-full" onClick={() => onLocationDeleteHandler(l.id)}>Delete</button></td>
                         </Tr>
                     })}
