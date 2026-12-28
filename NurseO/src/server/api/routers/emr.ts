@@ -2,7 +2,8 @@ import { z } from "zod";
 
 import {
     createTRPCRouter,
-    publicProcedure
+    publicProcedure,
+    publicProcedureWithoutLogs
 } from "~/server/api/trpc";
 import { medicalHistorySchema } from "~/types/zodSchemaPatientChart";
 
@@ -10,6 +11,8 @@ import { getPatientByBarCode, isBarcodeUsedByPatient } from "~/server/database/s
 import { addMedicalHistory, addNote, updateChiefCompliant, updateOrderHoldInfo } from "~/server/database/student/patientDB/updatePatientDB";
 import { getMedicationById, getMedicationByBarcode, addMarEntry, addMarWithNoOrder } from "~/server/database/student/medsDB";
 import { saveStudentsReports, getStudentsReport, getReportSets as getStudentReportSets } from "~/server/database/student/reportsDB";
+import { createRecording, getFileFromId, recordingMimeTypes, saveRecordingChunk } from "~/server/recordings";
+import { finishRecording } from "~/server/chartDrafts";
 import { ReportType } from "~/core";
 
 const StudentReportSchema = z.object({
@@ -40,4 +43,9 @@ export const EMRRouter = createTRPCRouter({
     student_getReportSets: publicProcedure.input(z.object({ reportType: z.string() })).query(async ({ input, ctx }) => await getStudentReportSets(ctx.db, input.reportType)),
     student_saveStudentsReports: publicProcedure.input(z.object({ studentReports: z.array(StudentReportSchema), patientId: z.number() })).mutation(async ({ input, ctx }) => await saveStudentsReports(ctx.db, input.studentReports, input.patientId)),
     student_getStudentsReports: publicProcedure.input(z.object({ reportType: z.nativeEnum(ReportType), patientId: z.number() })).query(async ({ input, ctx }) => await getStudentsReport(ctx.db, input.reportType, input.patientId)),
+
+    //recordings (experimental)
+    student_startRecording: publicProcedure.input(z.object({ patientName: z.string().nullable(), patientId: z.number().nullable(), startedMsAgo: z.number().int().min(0), mimeType: z.enum(recordingMimeTypes) })).mutation(async ({ input, ctx }) => await createRecording(ctx.db, input.patientName, input.patientId, input.startedMsAgo, input.mimeType)),
+    student_saveRecordingChunk: publicProcedureWithoutLogs.input(z.object({ recordingId: z.string(), offset: z.number().int().min(0), audioBase64: z.string() })).mutation(async ({ input }) => await saveRecordingChunk(input.recordingId, input.offset, Buffer.from(input.audioBase64, "base64"))),
+    student_finishRecording: publicProcedure.input(z.object({ recordingId: z.string() })).mutation(async ({ input, ctx }) => await finishRecording(ctx.db, getFileFromId(input.recordingId))),
 });

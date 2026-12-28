@@ -16,6 +16,7 @@ import { getReportSets } from "~/server/database/reportsDB";
 import { getListOfStudentPatients, getListOfStudents } from "~/server/database/studentTracker";
 import { getLogsForSpecificStudents } from "~/server/database/logDB";
 import { getStudentInfoFromUIDs } from "~/server/database/userDB";
+import { getEncounterRecording, getEncounterRecordings, getRecordingAudio, retryChartDraft, voteForChartDraft } from "~/server/chartDrafts";
 
 export const AdminRouter = createTRPCRouter({
     getPatientList: protectedProcedure.query(async ({ ctx }) => await getPatientList(ctx.db)),
@@ -58,5 +59,12 @@ export const AdminRouter = createTRPCRouter({
     getListOfStudents: protectedProcedure.query(async ({ ctx }) => await getListOfStudents(ctx.db)),
     getListOfStudentPatients: protectedProcedure.query(async ({ ctx }) => await getListOfStudentPatients(ctx.db)),
     getLogsForSpecificStudents: protectedProcedure.input(z.object({ studentUIDs: z.array(z.string()), dateTimeMarker: z.date() })).mutation(async ({ ctx, input }) => await getLogsForSpecificStudents(ctx.db, input.studentUIDs, input.dateTimeMarker)),
-    getStudentInfoFromUIDs: protectedProcedure.input(z.object({ studentUIDs: z.array(z.string()) })).query(async ({ ctx, input }) => await getStudentInfoFromUIDs(ctx.db, input.studentUIDs))
+    getStudentInfoFromUIDs: protectedProcedure.input(z.object({ studentUIDs: z.array(z.string()) })).query(async ({ ctx, input }) => await getStudentInfoFromUIDs(ctx.db, input.studentUIDs)),
+
+    // AI charts from encounter recordings (experimental)
+    getEncounterRecordings: protectedProcedure.query(async ({ ctx }) => await getEncounterRecordings(ctx.db)),
+    getEncounterRecording: protectedProcedure.input(z.object({ recordingId: z.number() })).query(async ({ ctx, input }) => await getEncounterRecording(ctx.db, input.recordingId)),
+    getRecordingAudio: protectedProcedure.input(z.object({ recordingId: z.number(), offset: z.number().int().min(0) })).query(async ({ ctx, input }) => await getRecordingAudio(ctx.db, input.recordingId, input.offset)),
+    retryChartDraft: protectedProcedure.input(z.object({ draftId: z.number() })).mutation(async ({ ctx, input }) => await retryChartDraft(ctx.db, input.draftId)),
+    voteForChartDraft: protectedProcedure.input(z.object({ draftId: z.number() })).mutation(async ({ ctx, input }) => await voteForChartDraft(ctx.db, input.draftId))
 });

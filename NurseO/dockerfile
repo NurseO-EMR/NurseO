@@ -1,6 +1,6 @@
 ##### DEPENDENCIES
 
-FROM node:20.9-alpine AS deps
+FROM node:26-alpine AS deps
 RUN apk add --no-cache libc6-compat openssl
 WORKDIR /app
 
@@ -15,10 +15,11 @@ COPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml\* ./
 RUN npm i
 
 ##### BUILDER
-FROM node:20.9-alpine AS builder
+FROM node:26-alpine AS builder
 ARG DATABASE_URL
 ARG NEXT_PUBLIC_basePath
 ARG NEXT_PUBLIC_domain
+ARG NEXT_PUBLIC_EXPERIMENTAL_RECORDING
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -30,7 +31,9 @@ RUN npm run build
 
 ##### RUNNER
 
-FROM node:20.9-alpine AS runner
+FROM node:26-alpine AS runner
+# Prisma needs it to connect to the database
+RUN apk add --no-cache openssl
 WORKDIR /app
 
 ENV NODE_ENV production

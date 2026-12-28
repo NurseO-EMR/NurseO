@@ -50,6 +50,8 @@ model Patient {
     flags Flag[] @relation()
     student_reports Student_Report[] @relation()
     logs Log[] @relation()
+    chart_drafts_of_template Chart_Draft[] @relation("Template")
+    chart_draft Chart_Draft[] @relation("Copy")
 }
 
 model Course {
@@ -282,6 +284,25 @@ model Log {
 
     patient Patient? @relation(fields: [patient_id], references: [id])
     user User @relation(fields: [userUID], references: [id])
+}
+
+// Experimental: the charts that AI models wrote from recorded encounters. Every recording has one row for each model
+model Chart_Draft {
+    id          Int      @id @default(autoincrement())
+    file        String   @db.VarChar(255) // the recording, a path inside the recordings folder
+    recorded_at DateTime
+    model       String
+    status      String // recording, waiting, processing, done or failed
+    error       String?  @db.Text
+    votes       Int      @default(0)
+    updated_at  DateTime @updatedAt
+    template_id Int? // empty if no chart was opened during the recording
+    patient_id  Int? // the copy of the template that the model charted on
+
+    template Patient? @relation("Template", fields: [template_id], references: [id])
+    patient  Patient? @relation("Copy", fields: [patient_id], references: [id])
+
+    @@unique([file, model])
 }
 
 // Necessary for Next auth

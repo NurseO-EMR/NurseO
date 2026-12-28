@@ -13,6 +13,7 @@ import { GlobalContext } from "~/services/State";
 import { env } from "~/env.js";
 import { AnnouncementViewer } from "~/components/common/AnnouncementViewer";
 import { Announcement, broadcastAnnouncement } from "~/services/AnnouncementService";
+import { RecordEncounter } from "~/components/EMR/RecordEncounter";
 
 
 const MyApp: AppType<{ session: Session | null }> = ({
@@ -48,6 +49,7 @@ const MyApp: AppType<{ session: Session | null }> = ({
       <GlobalContext.Provider value={{ studentId, setStudentId, patient, setPatient, locationId, setLocationId, patientMedOrders, setPatientMedOrders, time, setTime, themeName, setThemeName }}>
         <div className={`relative ${themeName} ` + GeistSans.className}>
           <Component {...pageProps} />
+          <RecordEncounter />
           <AnnouncementViewer />
         </div>
       </GlobalContext.Provider>
