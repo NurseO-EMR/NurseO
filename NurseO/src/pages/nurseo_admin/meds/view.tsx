@@ -27,7 +27,12 @@ export default function ViewMedsPage() {
     }, [isLoading, meds])
 
 
-    const onDeleteClickHandler = async (id: number) => {
+    const onDeleteClickHandler = async (id: number, numberOfLocations: number) => {
+        if (numberOfLocations > 0) {
+            broadcastAnnouncement(`This medication is still in ${numberOfLocations} location(s), please edit the medication and delete its locations first`, Announcement.error)
+            return
+        }
+
         const { state, message } = await deleteMedMutation.mutateAsync({ id })
         if (state === "Error") {
             broadcastAnnouncement(message, Announcement.error)
@@ -76,7 +81,7 @@ export default function ViewMedsPage() {
                             <td><button className="bg-blue text-white px-4 py-2 mx-auto w-full" onClick={() => onEditClickHandler(m.id)}>Edit</button></td>
                             <td><ButtonWConfirmBox className="bg-red text-white px-4 py-2 mx-auto w-full rounded-none "
                                 confirmPrompt={`Are you sure you want to delete ${m.genericName}?`}
-                                onConfirm={() => onDeleteClickHandler(m.id)}>Delete</ButtonWConfirmBox></td>
+                                onConfirm={() => onDeleteClickHandler(m.id, m.numberOfLocations)}>Delete</ButtonWConfirmBox></td>
                         </Tr>
                     )}
                 </tbody>
