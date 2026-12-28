@@ -16,7 +16,7 @@ export function ReportTabs(props: Props) {
                 {props.reportSets ?
                     <>
                         {props.reportSets.map((reportSet, i) => (
-                            <button
+                            <button type="button"
                                 className={props.selectedTab === i ? tabsButtonClassNames.active : tabsButtonClassNames.inactive}
                                 key={i}
                                 onClick={() => props.onTabSelectionHandler(i)}

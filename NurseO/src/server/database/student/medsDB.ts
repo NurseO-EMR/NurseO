@@ -2,11 +2,11 @@ import { Frequency, OrderKind, OrderType, Routine, type Medication } from "~/cor
 import { type PrismaClient } from "@prisma/client";
 
 
-type dbMed = { id: number, brandName: string, genericName: string, narcoticCountNeeded: boolean }
+type dbMed = { id: number, brandName: string, genericName: string }
 
 export async function getMedicationById(db: PrismaClient, medId: number, locationId: number): Promise<Medication | null> {
     const med = await db.$queryRaw<dbMed[]>`
-        SELECT id, brand_name as brandName, generic_name as genericName, narcoti_count_needed as narcoticCountNeeded FROM Medication WHERE id = ${medId} LIMIT 1;
+        SELECT id, brand_name as brandName, generic_name as genericName FROM Medication WHERE id = ${medId} LIMIT 1;
     `
     if (!med || med.length === 0 || !med[0]) return null
 
@@ -18,7 +18,7 @@ export async function getMedicationById(db: PrismaClient, medId: number, locatio
 
 
 export async function getMedicationByBarcode(db:PrismaClient, medBarcode: string, locationId: number): Promise<Medication | null> {
-    const med = await db.$queryRaw<dbMed[]>`SELECT Medication.id, brand_name as brandName, generic_name as genericName, narcoti_count_needed as narcoticCountNeeded
+    const med = await db.$queryRaw<dbMed[]>`SELECT Medication.id, brand_name as brandName, generic_name as genericName
                              FROM Medication_Location_Information
                              INNER JOIN Medication on Medication_Location_Information.med_id = Medication.id
                              WHERE location_id = ${locationId} AND barcode = ${medBarcode} LIMIT 1;`

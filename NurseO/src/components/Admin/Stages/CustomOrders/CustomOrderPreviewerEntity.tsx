@@ -1,7 +1,7 @@
 import { faSquareCaretUp, faSquareCaretDown } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import type { CustomOrder } from "~/core/index";
-import { useState, type FocusEvent } from "react";
+import { useState } from "react";
 import { Td } from "../../Table/Td";
 import { Tr } from "../../Table/Tr";
 import { RichTextViewer } from "~/components/common/RichTextViewer";
@@ -18,8 +18,9 @@ type Props = {
 export function CustomOrderPreviewerEntity(props: Props) {
     const [indexValue, setIndexValue] = useState(props.index)
 
-    const onBlurClickHandler = (e: FocusEvent<HTMLInputElement, Element>) => {
-        props.onIndexChange(indexValue, Number.parseInt(e.currentTarget.value) - 1)
+    const onBlurClickHandler = () => {
+        // nothing to move if the number is the same or was cleared
+        if (indexValue !== props.index && !Number.isNaN(indexValue)) props.onIndexChange(props.index, indexValue)
         setIndexValue(props.index)
     }
 
@@ -36,7 +37,7 @@ export function CustomOrderPreviewerEntity(props: Props) {
         <Td>
             <div className="grid text-xl items-center w-10 justify-items-center">
                 <FontAwesomeIcon className="cursor-pointer"
-                    onClick={() => props.onIndexChange(indexValue, indexValue - 1)}
+                    onClick={() => props.onIndexChange(props.index, props.index - 1)}
                     icon={faSquareCaretUp} />
 
                 <input type={"number"} className="w-full hideInputArrows border text-center"
@@ -46,7 +47,7 @@ export function CustomOrderPreviewerEntity(props: Props) {
                 />
 
                 <FontAwesomeIcon className="cursor-pointer"
-                    onClick={() => props.onIndexChange(indexValue, indexValue + 1)}
+                    onClick={() => props.onIndexChange(props.index, props.index + 1)}
                     icon={faSquareCaretDown}
                 />
             </div>

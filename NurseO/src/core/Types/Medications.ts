@@ -2,7 +2,6 @@ export type Medication = {
     id: number,
     brandName?: string,
     genericName?: string,
-    narcoticCountNeeded: boolean
     locations: MedicationLocation[]
 }
 

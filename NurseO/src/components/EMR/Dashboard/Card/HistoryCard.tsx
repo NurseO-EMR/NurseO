@@ -76,8 +76,10 @@ export default function HistoryCard(props: Props) {
                         <VerticalInput onChange={e => setNewHistoryTitle(e.currentTarget.value)}>Diagnosis Title</VerticalInput>
                         <label htmlFor="note" className={`font-bold`}>Enter New Note</label>
                         <RichTextArea onChange={e => setNewHistoryNote(e)} className="h-80 bg-white border mt-2" value={newHistoryNote} id='note' />
-                        <DialogClose className='w-full'>
-                            <Button className="bg-primary mt-4 w-10/12 mx-auto block h-14">Add Medication History</Button>
+                        <DialogClose asChild>
+                            {/* preventDefault keeps the box open when a required field is empty */}
+                            <Button type="submit" onClick={e => { if (!e.currentTarget.form?.reportValidity()) e.preventDefault() }}
+                                className="bg-primary mt-4 w-10/12 mx-auto block h-14">Add Medication History</Button>
                         </DialogClose>
                     </form>
                 </DialogContent>

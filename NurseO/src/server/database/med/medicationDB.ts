@@ -20,8 +20,8 @@ export async function getMedicationLocations(db: PrismaClient, medId: number, lo
 
 
 export async function getAllMeds(db: PrismaClient): Promise<Medication[]> {
-    const meds = await db.$queryRaw<{ id: number, brandName: string, generic_Name: string, dose: string, narcoticCountNeeded: boolean }[]>`
-        SELECT id, brand_name as brandName, generic_Name as genericName, narcoti_count_needed as narcoticCountNeeded FROM Medication`
+    const meds = await db.$queryRaw<{ id: number, brandName: string, generic_Name: string, dose: string }[]>`
+        SELECT id, brand_name as brandName, generic_Name as genericName FROM Medication`
 
     const output: Medication[] = []
     for (const med of meds) {

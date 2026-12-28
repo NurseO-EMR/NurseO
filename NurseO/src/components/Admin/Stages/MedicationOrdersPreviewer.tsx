@@ -37,7 +37,8 @@ export function MedicationOrdersPreviewer(props: Props) {
     const onIndexChangeHandler = ()=>{
         const oldIndex= props.index
         const newIndex = indexValue -1
-        props.onIndexChangeHandler(oldIndex,newIndex)
+        // nothing to move if the number is the same or was cleared
+        if(newIndex !== oldIndex && !Number.isNaN(newIndex)) props.onIndexChangeHandler(oldIndex,newIndex)
         setIndexValue(props.index+1)
     }
 

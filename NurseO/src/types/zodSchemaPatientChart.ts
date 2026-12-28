@@ -97,7 +97,6 @@ export const medicationOrderSchema = orderSchema.and(
     holdReason: z.string().optional().nullable(),
     genericName: z.string().optional(),
     brandName: z.string().optional(),
-    narcoticCountNeeded: z.boolean().optional(),
 
     //grad
     dispenseQuantity: z.string().optional().nullable(),

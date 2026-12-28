@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { Input } from "~/components/common/ui/input"
 import { Label } from "~/components/common/ui/label"
 import { Select } from "~/components/common/ui/select"
@@ -13,22 +13,16 @@ type Props = {
 }
 
 export function ReportSelectInput(props: Props) {
-    const [showEmptyTextBox, setShowEmptyTextBox] = useState(false)
-    const [emptyTextBoxValue, setEmptyTextBoxValue] = useState("")
-
-    useEffect(() => {
-        props.onChange(emptyTextBoxValue)
-    }, [emptyTextBoxValue, props])
+    const [abnormalOption, setAbnormalOption] = useState("")
 
     const onChangeHandler = (value: string) => {
-        if (value.includes("(X)")) {
-            setShowEmptyTextBox(true)
-        }
-        else {
-            setShowEmptyTextBox(false)
-            props.onChange(value)
-        }
+        setAbnormalOption(value.includes("(X)") ? value : "")
+        props.onChange(value)
+    }
 
+    // the explanation replaces "Abnormal (X)" as the value. Without one it stays, and the form won't save it
+    const onExplanationChangeHandler = (explanation: string) => {
+        props.onChange(explanation.trim() ? explanation : abnormalOption)
     }
 
 
@@ -58,10 +52,10 @@ export function ReportSelectInput(props: Props) {
                     {props.field.options?.map((o, i) => <option value={o} key={o + i}>{o}</option>)}
                 </>
             </Select>
-            {showEmptyTextBox &&
+            {abnormalOption &&
                 <div key={`${props.id}-emptyBox`} className="">
                     <Label htmlFor={`${props.id}-emptyBox`} className="text-sm font-medium">Explain</Label>
-                    <Input id={`${props.id}-emptyBox`} disabled={props.disabled} aria-label={`${props.field.name} - Abnormal - Explain`} onChange={e => setEmptyTextBoxValue(e.currentTarget.value)} />
+                    <Input id={`${props.id}-emptyBox`} disabled={props.disabled} aria-label={`${props.field.name} - Abnormal - Explain`} required className="border-black invalid:border-primary invalid:border-2" onChange={e => onExplanationChangeHandler(e.currentTarget.value)} />
                 </div>
             }
         </div>

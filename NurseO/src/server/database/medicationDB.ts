@@ -8,8 +8,7 @@ export async function getAllMeds(db:PrismaClient):Promise<Medication[]> {
     for(const med of meds) {
         const m:Medication = {
             ...med,
-            locations: [],
-            narcoticCountNeeded: false
+            locations: []
         }
         output.push(m)
     }
@@ -18,8 +17,8 @@ export async function getAllMeds(db:PrismaClient):Promise<Medication[]> {
 }
 
 export async function getAllMedsWithLocationCount(db:PrismaClient) {
-    const data = await db.$queryRaw<{id: number, brandName: string, genericName: string, narcoticCountNeeded: boolean, numberOfLocations: number}[]>`
-    SELECT Medication.id, brand_name as brandName, generic_name as genericName, narcoti_count_needed as narcoticCountNeeded, COUNT(Medication_Location_Information.id) as numberOfLocations
+    const data = await db.$queryRaw<{id: number, brandName: string, genericName: string, numberOfLocations: number}[]>`
+    SELECT Medication.id, brand_name as brandName, generic_name as genericName, COUNT(Medication_Location_Information.id) as numberOfLocations
     FROM Medication 
     LEFT JOIN Medication_Location_Information ON Medication.id = Medication_Location_Information.med_id
     GROUP BY Medication.id`
@@ -49,8 +48,8 @@ export async function deleteMed(db:PrismaClient, id: number) {
 }
 
 export async function getMedDetails(db:PrismaClient, medId: number) {
-    const med = await db.$queryRaw<{id:number, brandName: string, genericName: string, narcoticCountNeeded: boolean}[]>`
-    SELECT id, brand_name as brandName, generic_name as genericName, narcoti_count_needed as narcoticCountNeeded FROM Medication WHERE id = ${medId} LIMIT 1;`
+    const med = await db.$queryRaw<{id:number, brandName: string, genericName: string}[]>`
+    SELECT id, brand_name as brandName, generic_name as genericName FROM Medication WHERE id = ${medId} LIMIT 1;`
 
     if (!med || med.length === 0) return;
     
@@ -72,12 +71,11 @@ export async function deleteMedLocation(db:PrismaClient, medLocationId: number) 
 }
 
 export async function updateMedication(db:PrismaClient, medication:Medication) {
-    const {id, brandName, genericName, narcoticCountNeeded} = medication
+    const {id, brandName, genericName} = medication
     const medRowsUpdated = await db.medication.update({
         data: {
             brand_name: brandName,
-            generic_name: genericName,
-            narcoti_count_needed: narcoticCountNeeded
+            generic_name: genericName
         },
         where: {
             id: id,
@@ -112,14 +110,14 @@ export async function updateMedicationLocations(db:PrismaClient, locations:Medic
 }
 
 export async function addMedication(db:PrismaClient, medication: Medication) {
-    const {brandName, genericName, narcoticCountNeeded} = medication
-    if(!brandName || !genericName || !!narcoticCountNeeded) return -1
+    const {brandName, genericName} = medication
+    if(!brandName || !genericName) return -1
 
     const data = await db.medication.create({
         data: {
             brand_name: brandName,
             generic_name: genericName,
-            narcoti_count_needed: narcoticCountNeeded
+            narcoti_count_needed: false // not used by the app, but the column is required
         }
     }).then((v)=>v.id).catch(e=>{console.log(e); return -1})
 

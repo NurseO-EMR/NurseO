@@ -37,14 +37,16 @@ export async function addPatientWMetaDataOnly(db: PrismaClient, patient: Patient
             height: patient.height,
             weight: patient.weight,
             diagnosis: patient.diagnosis,
-            age: "",
-            patient_bar_code: "",
+            age: patient.age,
+            patient_bar_code: patient.id,
             template: true,
-            time_hour: 0,
-            time_minute: 0,
-            course_id: 1,
-            chief_complaint: patient.chiefComplaint
-
+            time_hour: patient.time.hour,
+            time_minute: patient.time.minute,
+            lab_doc_url: patient.labDocURL,
+            imaging_url: patient.imagingURL,
+            course_id: patient.courseId,
+            chief_complaint: patient.chiefComplaint,
+            code: patient.code
         }
     })
 

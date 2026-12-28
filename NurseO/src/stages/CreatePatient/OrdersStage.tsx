@@ -39,7 +39,7 @@ export function OrdersStage(props: Props) {
     const onOrderAddClickHandler = () => {
 
         //check if there is med 
-        if (!id) { broadcastAnnouncement("No med selected", Announcement.error); return; }
+        if (!id || id === -1) { broadcastAnnouncement("No med selected", Announcement.error); return; }
         if (orderType === OrderType.NA) { broadcastAnnouncement("must select order type", Announcement.error); return; }
         if (!meds) return
 
@@ -62,8 +62,7 @@ export function OrdersStage(props: Props) {
             orderIndex: orders.length,
 
             brandName: med?.brandName,
-            genericName: med?.genericName,
-            narcoticCountNeeded: med?.narcoticCountNeeded
+            genericName: med?.genericName
         }
 
         orders.push(order)
@@ -152,7 +151,7 @@ export function OrdersStage(props: Props) {
                     </Select>
 
                     <div className="grid items-center">
-                        <Button className="bg-red py-0" onClick={() => setShowMar(true)}>Add/Edit Mar Record</Button>
+                        <Button type="button" className="bg-red py-0" onClick={() => setShowMar(true)}>Add/Edit Mar Record</Button>
                     </div>
 
                     <Input label="Notes" onChange={e => setNotes(e.currentTarget.value)} value={notes} optional />
@@ -161,7 +160,7 @@ export function OrdersStage(props: Props) {
                         {Object.values(OrderType).map((t, i) => <option value={t} key={i}>{t}</option>)}
                     </Select>
 
-                    <Select label="Completed" onChange={e => setCompleted(e.currentTarget.value === "true")}>
+                    <Select label="Completed" value={completed ? "true" : "false"} onChange={e => setCompleted(e.currentTarget.value === "true")}>
                         <option value="false">No</option>
                         <option value="true">Yes</option>
                     </Select>

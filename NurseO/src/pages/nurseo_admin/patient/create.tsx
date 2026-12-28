@@ -1,5 +1,5 @@
 import PageView from "../_PageView";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { createEmptyPatient } from "~/services/Util";
 import { cloneDeep, isEqual } from "lodash";
 import { Announcement, broadcastAnnouncement } from "~/services/AnnouncementService";
@@ -10,47 +10,75 @@ import { api } from "~/utils/api";
 
 export default function CreatePatientPage() {
 
-    const updateTemplatePatientMutation = api.admin.updatePatient.useMutation()
+    const updateTemplatePatientMutation = api.admin.updatePatient.useMutation({ networkMode: "always" }) // fail right away when offline instead of waiting silently
     const addPatientWMetaDataOnlyMutation = api.admin.addPatientWMetaDataOnly.useMutation()
     const [currentStage, setCurrentStage] = useState(0)
     const [patient, setPatient] = useState(createEmptyPatient());
     const [oldPatient, setOldPatient] = useState(createEmptyPatient());
+    const creating = useRef(false)
+    const saving = useRef(false)
+    const isCreated = oldPatient.dbId !== -1
 
 
-    const onNextClickHandler = async (newPatient: PatientChart) => {
-        const stage = currentStage + 1;
-        setCurrentStage(stage);
-        // if no patient exist create it
-        if (oldPatient.name === "") {
-            console.log("creating new patient")
-            const id = await addPatientWMetaDataOnlyMutation.mutateAsync({ patient: newPatient })
-            oldPatient.dbId = id
-            newPatient.dbId = id
+    const onNextClickHandler = async (newPatient: PatientChart, stage: number) => {
+        // only the next button creates the patient
+        if (!isCreated && stage !== currentStage + 1) return stageSkipFn(stage)
+
+        if (!isCreated) {
+            // the barcode is entered in the second stage, so nothing is saved before that
+            if (currentStage === 0) {
+                setPatient(newPatient)
+                setCurrentStage(stage)
+                return
+            }
+
+            // stops a double click from creating the patient twice
+            if (creating.current) return
+            creating.current = true
+            try {
+                newPatient.dbId = await addPatientWMetaDataOnlyMutation.mutateAsync({ patient: newPatient })
+            } catch (e) {
+                broadcastAnnouncement("Error while adding patient " + String(e), Announcement.error)
+                return
+            } finally {
+                creating.current = false
+            }
+
             broadcastAnnouncement("patient added", Announcement.success)
-        } else if (!isEqual(oldPatient, newPatient)) {
+            setPatient(newPatient)
+            setOldPatient(cloneDeep(newPatient))
+            setCurrentStage(stage)
+            return
+        }
+
+        // stops a double click from saving twice
+        if (saving.current) return
+        if (!isEqual(oldPatient, newPatient)) {
             // once it's created move to updating it
             console.log("updating...")
             newPatient.dbId = oldPatient.dbId
-            await updateTemplatePatientMutation.mutateAsync({ oldPatient, newPatient }).catch((e) => broadcastAnnouncement("Error while updating patient " + e, Announcement.error))
+            // a copy, because the stages can change newPatient while it is being saved
+            const patientToSave = cloneDeep(newPatient)
+            saving.current = true
+            try {
+                await updateTemplatePatientMutation.mutateAsync({ oldPatient, newPatient: patientToSave })
+            } catch (e) {
+                // oldPatient stays the same so the next try sends the change again
+                broadcastAnnouncement("Error while updating patient " + String(e), Announcement.error)
+                return
+            } finally {
+                saving.current = false
+            }
+            setOldPatient(patientToSave)
             broadcastAnnouncement("patient updated", Announcement.success)
         }
 
-        setPatient(newPatient)
-        setOldPatient(cloneDeep(newPatient))
-
-    }
-    const onPrevClickHandler = () => {
-        let stage = currentStage - 1;
-        if (stage < 0) stage = 0;
-        setCurrentStage(stage);
-    }
-
-    const onAddPatientClickHandler = async () => {
-        await onNextClickHandler(patient);
+        // stay where the user is if they switched stages while it was saving
+        setCurrentStage(current => current === currentStage ? stage : current)
     }
 
     const stageSkipFn = (stage: number) => {
-        if (!(patient.name && patient.id)) broadcastAnnouncement("first two stages are required, please use the next button to processed", Announcement.error)
+        if (!isCreated && stage > currentStage) broadcastAnnouncement("first two stages are required, please use the next button to processed", Announcement.error)
         else setCurrentStage(stage)
     }
 
@@ -60,8 +88,6 @@ export default function CreatePatientPage() {
                 currentStage={currentStage}
                 initialPatient={patient}
                 onNext={onNextClickHandler}
-                onPrev={onPrevClickHandler}
-                onFinialStage={onAddPatientClickHandler}
                 skipStage={stageSkipFn}
             />
         </PageView>

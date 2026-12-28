@@ -2,14 +2,13 @@ import { faPills } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
 import { Input } from "~/components/Admin/Form/Input";
 import { SearchableSelect } from "~/components/Admin/Form/SearchableSelect";
-import { Select } from "~/components/Admin/Form/Select";
 import { BaseStage, type BaseStageProps } from "~/components/Admin/Stages/BaseStage";
 import type { Medication } from "~/core/index";
 import { api } from "~/utils/api";
 import { LoadingCard } from "~/components/Admin/loadingCard";
 
 export type Props = BaseStageProps & {
-    onNext: (id: number, brandName: string, genericName: string, narcoticCountNeeded: boolean) => void
+    onNext: (id: number, brandName: string, genericName: string) => void
 };
 
 export function MedBasicInfoStage(props: Props) {
@@ -19,14 +18,12 @@ export function MedBasicInfoStage(props: Props) {
     const [id, setId] = useState(-1)
     const [brandName, setBrandName] = useState("")
     const [genericName, setGenericName] = useState("")
-    const [narcoticCount, setNarcoticCount] = useState("")
     const [switchBrandToFreeText, setSwitchBrandToFreeText] = useState(false)
     const [disableBrandName, setDisableBrandName] = useState(false)
 
 
     const onNextClickHandler = () => {
-        const narcoticCountBoolean = narcoticCount === "yes"
-        props.onNext(id, brandName, genericName, narcoticCountBoolean)
+        props.onNext(id, brandName, genericName)
     }
 
 
@@ -35,7 +32,6 @@ export function MedBasicInfoStage(props: Props) {
         const IDedMed = meds?.find(m => m.id === numericId)
         setId(numericId)
         if (IDedMed) {
-            setNarcoticCount(IDedMed.narcoticCountNeeded ? "true" : "false")
             setBrandName(IDedMed.brandName ?? "")
             setGenericName(IDedMed.genericName ?? "")
             setSwitchBrandToFreeText(true)
@@ -49,7 +45,6 @@ export function MedBasicInfoStage(props: Props) {
             id: -1,
             brandName,
             genericName,
-            narcoticCountNeeded: false,
             locations: []
         }
 
@@ -59,7 +54,6 @@ export function MedBasicInfoStage(props: Props) {
         setBrandName(brandName ?? "")
         setGenericName(genericName ?? "")
         setId(med.id)
-        setNarcoticCount("false")
         setSwitchBrandToFreeText(true)
         setDisableBrandName(false)
     }
@@ -77,10 +71,5 @@ export function MedBasicInfoStage(props: Props) {
             <SearchableSelect label="Brand Name" options={meds!} labelKeys={["brandName"]} valueKey="id" onChange={onMedNameChangeHandler} value={id} />
         }
 
-
-        <Select label="Does this medication require Narcotic count?" onChange={e => setNarcoticCount(e.currentTarget.value)} value={narcoticCount}>
-            <option value="true">Yes</option>
-            <option value="false">No</option>
-        </Select>
     </BaseStage>
 }

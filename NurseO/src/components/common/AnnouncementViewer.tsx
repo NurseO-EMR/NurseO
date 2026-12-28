@@ -39,7 +39,7 @@ export function AnnouncementViewer() {
     }, [])
 
 
-    return <div className="h-fit w-[30vw] absolute top-0 right-0 z-20 p-5 mt-24 grid gap-2 overflow-x-hidden">
+    return <div className="h-fit w-[30vw] fixed top-0 right-0 z-[60] pointer-events-none p-5 mt-24 grid gap-2 overflow-x-hidden">
         <AnimatePresence>
             {announcements.map((a, i) => (
                 <motion.div key={i} initial={{ x: 1000 }} animate={{ x: 0 }}
