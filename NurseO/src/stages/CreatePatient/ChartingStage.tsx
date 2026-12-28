@@ -32,6 +32,7 @@ export function ChartingStage(props: Props) {
 
     const onReportSetChangeHandler = (reportSetIndex: number) => {
         setActiveReportSet(reportSetIndex);
+        setSelectedTab(0)
         const reportType = getReportTypeFromIndex(reportSetIndex)
         // filter(allReports, { type: reportType });
         const reports = allReports?.filter(a => a.type === reportType) ?? []
@@ -40,14 +41,13 @@ export function ChartingStage(props: Props) {
     }
 
     const onReportsSaveClickHandler = (updatedReports: StudentReport[]) => {
-        if (updatedReports.length > 0 && updatedReports[0]) {
-            const { setName } = updatedReports[0]
-            //remove the current version of the reports
-            const filtered = studentReports.filter(r => r.setName !== setName)
-            // add the new reports
-            const output = [...filtered, ...updatedReports]
-            setStudentReports(output)
-        }
+        // updatedReports is empty when all the entries of the set were removed
+        const setName = reportSets[selectedTab]!.name
+        //remove the current version of the reports
+        const filtered = studentReports.filter(r => r.setName !== setName)
+        // add the new reports
+        const output = [...filtered, ...updatedReports]
+        setStudentReports(output)
     }
 
     return (
@@ -73,7 +73,7 @@ export function ChartingStage(props: Props) {
                         <ReportTabs onTabSelectionHandler={setSelectedTab} reportSets={reportSets.map(report => report.name)}
                             selectedTab={selectedTab} />
                         <ReportDynamicTable onSave={onReportsSaveClickHandler}
-                            studentReports={props.patient?.studentReports}
+                            studentReports={studentReports}
                             options={reportSets[selectedTab]!.reportFields}
                             type={reportType} setName={reportSets[selectedTab]!.name} />
                     </>

@@ -177,8 +177,8 @@ function getInitialTable(studentReports: StudentReport[] | undefined): string[][
     // eslint-disable-next-line @typescript-eslint/prefer-for-of
     for(let rowIndex = 0; rowIndex < rows.length; rowIndex++) {
         const rowName = rows[rowIndex]![0]
-        const rowEntries = rows[rowIndex]![1].map<string>(r=>r.value)
-
+        // times are sorted, so each value has to be placed under its own time (slice skips the empty corner)
+        const rowEntries = times.slice(1).map(time => rows[rowIndex]![1].find(r => r.time === time && r.value)?.value ?? "")
 
         const rowArray = [rowName, ...rowEntries]
 
