@@ -38,6 +38,8 @@ export default function ReportsSubmitter(props: Props) {
 
     const onSubmitHandler = async () => {
         if (studentReportsMap.size > 0 && (!date || !time)) return broadcastAnnouncement("Please enter the date and time", Announcement.error)
+        const unexplained = [...studentReportsMap.values()].filter(report => report.value.includes("(X)"))
+        if (unexplained.length > 0) return broadcastAnnouncement("Please explain what is abnormal for: " + unexplained.map(report => report.fieldName).join(", "), Announcement.error)
         const studentsReportsArray: StudentReport[] = [...studentReportsMap.values()].map(report => ({ ...report, date, time }))
         if (studentId !== signInState.anonymousSignIn.valueOf()) {
             const { err } = await reportSubmitMutation.mutateAsync({ patientId: patient.dbId, studentReports: studentsReportsArray })
