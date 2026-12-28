@@ -31,6 +31,7 @@ function isPatientMetaDataEqual(oldPatient: PatientChart, newPatient: PatientCha
     if (o.id !== n.id) return false;
     if (o.name !== n.name) return false;
     if (o.dob !== n.dob) return false;
+    if (o.age !== n.age) return false;
     if (o.gender !== n.gender) return false;
     if (o.height !== n.height) return false;
     if (o.weight !== n.weight) return false;

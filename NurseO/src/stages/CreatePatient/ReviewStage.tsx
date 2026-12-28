@@ -8,7 +8,7 @@ import { Td } from "~/components/Admin/Table/Td";
 import { Tr } from "~/components/Admin/Table/Tr";
 
 export type Props = BaseStageProps & {
-    onNext: () => void,
+    onNext: () => void | Promise<void>,
     patient: PatientChart
     customNextText?: string
 };
@@ -19,9 +19,10 @@ export function ReviewStage(props: Props) {
     const [loading, setLoading] = useState(false)
 
 
-    const onNextClickHandler = () => {
+    const onNextClickHandler = async () => {
         setLoading(true)
-        props.onNext()
+        await props.onNext()
+        setLoading(false)
     }
 
     return <BaseStage {...props} title="Review" icon={faFileInvoice} onNext={onNextClickHandler} customNextText={loading ? "Loading..." : props.customNextText ?? "Add Patient"}>

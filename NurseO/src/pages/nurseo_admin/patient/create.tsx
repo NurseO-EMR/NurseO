@@ -10,12 +10,13 @@ import { api } from "~/utils/api";
 
 export default function CreatePatientPage() {
 
-    const updateTemplatePatientMutation = api.admin.updatePatient.useMutation()
+    const updateTemplatePatientMutation = api.admin.updatePatient.useMutation({ networkMode: "always" }) // fail right away when offline instead of waiting silently
     const addPatientWMetaDataOnlyMutation = api.admin.addPatientWMetaDataOnly.useMutation()
     const [currentStage, setCurrentStage] = useState(0)
     const [patient, setPatient] = useState(createEmptyPatient());
     const [oldPatient, setOldPatient] = useState(createEmptyPatient());
     const creating = useRef(false)
+    const saving = useRef(false)
     const isCreated = oldPatient.dbId !== -1
 
 
@@ -49,27 +50,35 @@ export default function CreatePatientPage() {
             return
         }
 
-        setCurrentStage(stage);
+        // stops a double click from saving twice
+        if (saving.current) return
         if (!isEqual(oldPatient, newPatient)) {
             // once it's created move to updating it
             console.log("updating...")
             newPatient.dbId = oldPatient.dbId
-            await updateTemplatePatientMutation.mutateAsync({ oldPatient, newPatient }).catch((e) => broadcastAnnouncement("Error while updating patient " + e, Announcement.error))
+            // a copy, because the stages can change newPatient while it is being saved
+            const patientToSave = cloneDeep(newPatient)
+            saving.current = true
+            try {
+                await updateTemplatePatientMutation.mutateAsync({ oldPatient, newPatient: patientToSave })
+            } catch (e) {
+                // oldPatient stays the same so the next try sends the change again
+                broadcastAnnouncement("Error while updating patient " + String(e), Announcement.error)
+                return
+            } finally {
+                saving.current = false
+            }
+            setOldPatient(patientToSave)
             broadcastAnnouncement("patient updated", Announcement.success)
         }
 
-        setPatient(newPatient)
-        setOldPatient(cloneDeep(newPatient))
-
+        // stay where the user is if they switched stages while it was saving
+        setCurrentStage(current => current === currentStage ? stage : current)
     }
     const onPrevClickHandler = () => {
         let stage = currentStage - 1;
         if (stage < 0) stage = 0;
         setCurrentStage(stage);
-    }
-
-    const onAddPatientClickHandler = async () => {
-        await onNextClickHandler(patient);
     }
 
     const stageSkipFn = (stage: number) => {
@@ -84,7 +93,6 @@ export default function CreatePatientPage() {
                 initialPatient={patient}
                 onNext={onNextClickHandler}
                 onPrev={onPrevClickHandler}
-                onFinialStage={onAddPatientClickHandler}
                 skipStage={stageSkipFn}
             />
         </PageView>

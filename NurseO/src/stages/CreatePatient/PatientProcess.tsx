@@ -18,9 +18,8 @@ import type { Allergy, Flag, MedicalHistory, MedicationOrder, CustomOrder, Stude
 import { useState } from "react";
 
 type Props = {
-    onNext: (patient: PatientChart) => void
+    onNext: (patient: PatientChart) => void | Promise<void>
     onPrev: () => void
-    onFinialStage: () => void
     skipStage: (stage: number) => void
     currentStage: number
     initialPatient: PatientChart
@@ -35,7 +34,7 @@ export function PatientProcess(props: Props) {
     const [patient, setPatient] = useState(props.initialPatient);
 
     const onNextClickHandler = () => {
-        props.onNext(patient)
+        return props.onNext(patient)
     }
 
 
@@ -141,7 +140,7 @@ export function PatientProcess(props: Props) {
             <OrdersStage onPrev={props.onPrev} onNext={onMedicalOrdersHandler} patient={patient} />
             <CustomOrdersStage onPrev={props.onPrev} onNext={onCustomOrdersHandler} patient={patient} />
             <ChartingStage onPrev={props.onPrev} onNext={onReportSubmitHandler} patient={patient} />
-            <ReviewStage onPrev={props.onPrev} onNext={props.onFinialStage} patient={patient} customNextText="Update Patient" />
+            <ReviewStage onPrev={props.onPrev} onNext={onNextClickHandler} patient={patient} customNextText="Update Patient" />
             <PatientFinalizeStage onPrev={console.log} />
         </Stages>
 
