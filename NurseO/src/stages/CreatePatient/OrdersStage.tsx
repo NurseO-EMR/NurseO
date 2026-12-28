@@ -160,7 +160,7 @@ export function OrdersStage(props: Props) {
                         {Object.values(OrderType).map((t, i) => <option value={t} key={i}>{t}</option>)}
                     </Select>
 
-                    <Select label="Completed" onChange={e => setCompleted(e.currentTarget.value === "true")}>
+                    <Select label="Completed" value={completed ? "true" : "false"} onChange={e => setCompleted(e.currentTarget.value === "true")}>
                         <option value="false">No</option>
                         <option value="true">Yes</option>
                     </Select>
