@@ -29,7 +29,7 @@ export default function EditPatientPage() {
         setNewPatient(cloneDeep(oldPatient))
     }, [oldPatient])
 
-    const onNextClickHandler = async (newPatient: PatientChart) => {
+    const onNextClickHandler = async (newPatient: PatientChart, nextStage: number) => {
         // stops a double click from saving twice
         if (saving.current) return
         if (oldPatient && !isEqual(oldPatient, newPatient)) {
@@ -51,13 +51,7 @@ export default function EditPatientPage() {
         } else { console.log("no update") }
 
         // stay where the user is if they switched stages while it was saving
-        setCurrentStage(stage => stage === currentStage ? currentStage + 1 : stage)
-    }
-
-    const onPrevClickHandler = () => {
-        let stage = currentStage - 1;
-        if (stage < 0) stage = 0;
-        setCurrentStage(stage);
+        setCurrentStage(stage => stage === currentStage ? nextStage : stage)
     }
 
     if (!newPatient) return <LoadingCard />
@@ -65,7 +59,6 @@ export default function EditPatientPage() {
     return <PageView>
         <PatientProcess currentStage={currentStage} initialPatient={newPatient}
             onNext={onNextClickHandler}
-            onPrev={onPrevClickHandler}
             skipStage={setCurrentStage}
         />
 

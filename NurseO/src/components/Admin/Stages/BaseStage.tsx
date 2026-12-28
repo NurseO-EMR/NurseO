@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion"
-import type { ReactElement } from "react"
+import { useEffect, useRef, type MutableRefObject, type ReactElement } from "react"
 import { Form } from "../Form/Form"
 import { Button } from "../Form/Button";
 import type { Props as InputProps } from "~/components/Admin/Form/Input";
@@ -10,6 +10,8 @@ export type BaseStageProps = {
     // onNext: () => void, // show be part of the lower classes
     onPrev: () => void,
     delay?: number,
+    // lets the parent submit the stage like the next button does. Returns false if the form isn't valid
+    submitRef?: MutableRefObject<(() => boolean) | null>
 }
 
 type Props = BaseStageProps & {
@@ -25,6 +27,18 @@ type Props = BaseStageProps & {
 
 export function BaseStage(props: Props) {
     let formInputsValid = false
+    const formRef = useRef<HTMLFormElement>(null)
+    const { submitRef, onNext } = props
+
+    useEffect(() => {
+        if (!submitRef) return
+        submitRef.current = () => {
+            if (!formRef.current?.checkValidity()) return false
+            onNext()
+            return true
+        }
+        return () => { submitRef.current = null }
+    }, [submitRef, onNext])
 
     const onNextClickHandler = () => {
         //The formInputsValid is always lagging behind because the onClick event gets fired before the onSubmit event
@@ -37,7 +51,7 @@ export function BaseStage(props: Props) {
 
     return (
         <AnimatePresence mode="wait">
-            <Form title={props.title} icon={props.icon} moveLeft={props.moveLeft} onValid={(valid) => formInputsValid = valid} customIconNTitle={props.customIconNTitle}>
+            <Form title={props.title} icon={props.icon} moveLeft={props.moveLeft} onValid={(valid) => formInputsValid = valid} customIconNTitle={props.customIconNTitle} ref={formRef}>
                 <>{props.children}</>
 
                 <motion.div className="flex gap-2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ delay: STAGE_ANIMATION_DURATION - 0.5 }}>

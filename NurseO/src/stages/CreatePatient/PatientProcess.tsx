@@ -15,11 +15,10 @@ import { ReviewStage } from "./ReviewStage";
 import { type SimSpecificInfo, SimSpecificInfoStage } from "./SimSpecificInfoStage";
 import { SocialHistoryStage } from "./SocialHistoryStage";
 import type { Allergy, Flag, MedicalHistory, MedicationOrder, CustomOrder, StudentReport, PatientChart, Immunization } from "~/core/index";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 type Props = {
-    onNext: (patient: PatientChart) => void | Promise<void>
-    onPrev: () => void
+    onNext: (patient: PatientChart, nextStage: number) => void | Promise<void>
     skipStage: (stage: number) => void
     currentStage: number
     initialPatient: PatientChart
@@ -33,9 +32,23 @@ export function PatientProcess(props: Props) {
     const [dob, setDOB] = useState(convertDateToValue(props.initialPatient.dob))
     const [patient, setPatient] = useState(props.initialPatient);
 
+    const submitRef = useRef<(() => boolean) | null>(null)
+    const targetStage = useRef<number | null>(null)
+
     const onNextClickHandler = () => {
-        return props.onNext(patient)
+        return props.onNext(patient, targetStage.current ?? props.currentStage + 1)
     }
+
+    // previous and the step icons save the stage the same way next does, then go to the given stage
+    const goToStage = (stage: number) => {
+        if (stage < 0 || stage === props.currentStage) return
+        targetStage.current = stage
+        const submitted = submitRef.current?.()
+        targetStage.current = null
+        if (!submitted) props.skipStage(stage)
+    }
+
+    const onPrevClickHandler = () => goToStage(props.currentStage - 1)
 
 
     const onBasicInfoHandler = (basicInfo: BasicInfo) => {
@@ -115,7 +128,7 @@ export function PatientProcess(props: Props) {
 
 
     return <>
-        <Steps activeStep={props.currentStage} stageSwitchFn={props.skipStage}>
+        <Steps activeStep={props.currentStage} stageSwitchFn={goToStage}>
             <Step icon={faIdCard} />
             <Step icon={faHouseChimneyUser} />
             <Step icon={faFlag} />
@@ -130,17 +143,17 @@ export function PatientProcess(props: Props) {
         </Steps>
 
         <Stages stage={props.currentStage}>
-            <BasicInfoStage onPrev={props.onPrev} onNext={onBasicInfoHandler} patient={patient} />
-            <SimSpecificInfoStage onPrev={props.onPrev} onNext={onSimInfoHandler} dob={dob} patient={patient} />
-            <FlagsStage onPrev={props.onPrev} onNext={onFlagsHandler} patient={patient} />
-            <AllergiesStage onPrev={props.onPrev} onNext={onAllergiesHandler} patient={patient} />
-            <ImmunizationsStage onPrev={props.onPrev} onNext={onImmunizationsHandler} patient={patient} />
-            <MedicalHistoryStage onPrev={props.onPrev} onNext={onMedicalHistoryHandler} patient={patient} />
-            <SocialHistoryStage onPrev={props.onPrev} onNext={onSocialHistoryHandler} patient={patient} />
-            <OrdersStage onPrev={props.onPrev} onNext={onMedicalOrdersHandler} patient={patient} />
-            <CustomOrdersStage onPrev={props.onPrev} onNext={onCustomOrdersHandler} patient={patient} />
-            <ChartingStage onPrev={props.onPrev} onNext={onReportSubmitHandler} patient={patient} />
-            <ReviewStage onPrev={props.onPrev} onNext={onNextClickHandler} patient={patient} customNextText="Update Patient" />
+            <BasicInfoStage onPrev={onPrevClickHandler} submitRef={submitRef} onNext={onBasicInfoHandler} patient={patient} />
+            <SimSpecificInfoStage onPrev={onPrevClickHandler} submitRef={submitRef} onNext={onSimInfoHandler} dob={dob} patient={patient} />
+            <FlagsStage onPrev={onPrevClickHandler} submitRef={submitRef} onNext={onFlagsHandler} patient={patient} />
+            <AllergiesStage onPrev={onPrevClickHandler} submitRef={submitRef} onNext={onAllergiesHandler} patient={patient} />
+            <ImmunizationsStage onPrev={onPrevClickHandler} submitRef={submitRef} onNext={onImmunizationsHandler} patient={patient} />
+            <MedicalHistoryStage onPrev={onPrevClickHandler} submitRef={submitRef} onNext={onMedicalHistoryHandler} patient={patient} />
+            <SocialHistoryStage onPrev={onPrevClickHandler} submitRef={submitRef} onNext={onSocialHistoryHandler} patient={patient} />
+            <OrdersStage onPrev={onPrevClickHandler} submitRef={submitRef} onNext={onMedicalOrdersHandler} patient={patient} />
+            <CustomOrdersStage onPrev={onPrevClickHandler} submitRef={submitRef} onNext={onCustomOrdersHandler} patient={patient} />
+            <ChartingStage onPrev={onPrevClickHandler} submitRef={submitRef} onNext={onReportSubmitHandler} patient={patient} />
+            <ReviewStage onPrev={onPrevClickHandler} submitRef={submitRef} onNext={onNextClickHandler} patient={patient} customNextText="Update Patient" />
             <PatientFinalizeStage onPrev={console.log} />
         </Stages>
 

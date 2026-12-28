@@ -20,8 +20,9 @@ export default function CreatePatientPage() {
     const isCreated = oldPatient.dbId !== -1
 
 
-    const onNextClickHandler = async (newPatient: PatientChart) => {
-        const stage = currentStage + 1;
+    const onNextClickHandler = async (newPatient: PatientChart, stage: number) => {
+        // only the next button creates the patient
+        if (!isCreated && stage !== currentStage + 1) return stageSkipFn(stage)
 
         if (!isCreated) {
             // the barcode is entered in the second stage, so nothing is saved before that
@@ -75,14 +76,9 @@ export default function CreatePatientPage() {
         // stay where the user is if they switched stages while it was saving
         setCurrentStage(current => current === currentStage ? stage : current)
     }
-    const onPrevClickHandler = () => {
-        let stage = currentStage - 1;
-        if (stage < 0) stage = 0;
-        setCurrentStage(stage);
-    }
 
     const stageSkipFn = (stage: number) => {
-        if (!isCreated) broadcastAnnouncement("first two stages are required, please use the next button to processed", Announcement.error)
+        if (!isCreated && stage > currentStage) broadcastAnnouncement("first two stages are required, please use the next button to processed", Announcement.error)
         else setCurrentStage(stage)
     }
 
@@ -92,7 +88,6 @@ export default function CreatePatientPage() {
                 currentStage={currentStage}
                 initialPatient={patient}
                 onNext={onNextClickHandler}
-                onPrev={onPrevClickHandler}
                 skipStage={stageSkipFn}
             />
         </PageView>
