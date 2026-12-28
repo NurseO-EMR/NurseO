@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import { Card } from "~/components/Admin/Card";
 import { Button } from "~/components/Admin/Form/Button";
 import { Input } from "~/components/Admin/Form/Input";
-import { Select } from "~/components/Admin/Form/Select";
 import { Td } from "~/components/Admin/Table/Td";
 import { Tr } from "~/components/Admin/Table/Tr";
 import PageView from "../../_PageView";
@@ -25,16 +24,14 @@ export default function EditMedPage() {
 
     const [brandName, setBrandName] = useState("")
     const [genericName, setGenericName] = useState("")
-    const [narcoticCount, setNarcoticCount] = useState(false)
     const [locations, setLocations] = useState([...(data?.locations ?? [])])
     const [saveText, setSaveText] = useState("Save")
 
     useEffect(() => {
         if (isLoading || !data?.med) return;
-        const { brandName, genericName, narcoticCountNeeded } = data.med
+        const { brandName, genericName } = data.med
         setBrandName(brandName)
         setGenericName(genericName)
-        setNarcoticCount(Boolean(narcoticCountNeeded))
     }, [data?.med, isLoading])
 
     const onLocationChangeHandler = (index: number, key: string, value: string) => {
@@ -51,12 +48,11 @@ export default function EditMedPage() {
 
         if (!data?.med || !locations) return;
         const old = data.med
-        if (!(brandName === old.brandName && genericName === old.genericName && narcoticCount === old.narcoticCountNeeded)) {
+        if (!(brandName === old.brandName && genericName === old.genericName)) {
             const newMed: Medication = {
                 id: data.med.id,
                 brandName,
                 genericName,
-                narcoticCountNeeded: Boolean(narcoticCount),
                 locations: []
             }
             const { status, message } = await updateMedicationMutation.mutateAsync({ medication: newMed })
@@ -95,10 +91,6 @@ export default function EditMedPage() {
             {/* <Input label="medID" value={props.params.medId} disabled /> */}
             <Input label="Brand Name" onChange={e => setBrandName(e.currentTarget.value)} value={brandName} />
             <Input label="Generic Name" onChange={e => setGenericName(e.currentTarget.value)} value={genericName} />
-            <Select label="Does this medication require Narcotic count?" onChange={e => setNarcoticCount(e.currentTarget.value === "true")} value={narcoticCount === true ? "true" : "false"}>
-                <option value="true">Yes</option>
-                <option value="false">No</option>
-            </Select>
             <table className="w-full">
                 <thead>
                     <Tr>

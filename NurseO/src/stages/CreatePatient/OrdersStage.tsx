@@ -62,8 +62,7 @@ export function OrdersStage(props: Props) {
             orderIndex: orders.length,
 
             brandName: med?.brandName,
-            genericName: med?.genericName,
-            narcoticCountNeeded: med?.narcoticCountNeeded
+            genericName: med?.genericName
         }
 
         orders.push(order)

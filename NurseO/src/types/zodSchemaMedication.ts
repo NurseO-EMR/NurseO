@@ -13,6 +13,5 @@ export const medicationSchema = z.object({
   id: z.number(),
   brandName: z.string().optional(),
   genericName: z.string().optional(),
-  narcoticCountNeeded: z.boolean(),
   locations: z.array(medicationLocationSchema)
 })

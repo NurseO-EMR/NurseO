@@ -30,7 +30,7 @@ Paths for `./browser.sh open`:
 
 ## Admin: everything else
 
-- **Medications:** create one with a location, create one that needs a narcotic count, edit names and locations, delete an unused one, try to delete one that is in use. What the message says matches what happened.
+- **Medications:** create one with a location, edit names and locations, delete an unused one, try to delete one that is in use. What the message says matches what happened.
 - **Courses and locations:** create, rename, delete. Add a course to a location and remove it. Deleting one that is in use is refused with a clear message.
 - **Student tracker:** both student charts are listed. Open a chart: it shows that student's data. Reset one.
 - **Live monitor:** choose students, open the monitor, wait 6 seconds for activity, choose one student, mark activity as reviewed.

@@ -14,7 +14,7 @@ export default function ViewMedsPage() {
     const deleteMedMutation = api.admin.deleteMed.useMutation()
     const router = useRouter()
 
-    const [filteredMeds, setFilteredMeds] = useState<{ id: number; brandName: string; genericName: string; narcoticCountNeeded: boolean; numberOfLocations: number; }[]>([]);
+    const [filteredMeds, setFilteredMeds] = useState<{ id: number; brandName: string; genericName: string; numberOfLocations: number; }[]>([]);
 
     useEffect(() => {
         if (isLoading || !meds) return;
@@ -62,7 +62,6 @@ export default function ViewMedsPage() {
                     <Tr>
                         <th className="border font-normal">Brand Name</th>
                         <th className="border font-normal">Generic Name</th>
-                        <th className="border font-normal">Narcotic Count Needed</th>
                         <th className="border font-normal">Number of locations</th>
                         <th className="border font-normal">Edit</th>
                         <th className="border font-normal">Delete</th>
@@ -73,7 +72,6 @@ export default function ViewMedsPage() {
                         <Tr key={i}>
                             <Td>{m.brandName ?? ""}</Td>
                             <Td>{m.genericName ?? ""}</Td>
-                            <Td>{String(m.narcoticCountNeeded ? "True" : "False")}</Td>
                             <Td>{m.numberOfLocations}</Td>
                             <td><button className="bg-blue text-white px-4 py-2 mx-auto w-full" onClick={() => onEditClickHandler(m.id)}>Edit</button></td>
                             <td><ButtonWConfirmBox className="bg-red text-white px-4 py-2 mx-auto w-full rounded-none "

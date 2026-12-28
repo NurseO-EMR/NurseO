@@ -23,7 +23,6 @@ export default function CreateMedicationPage() {
         id: -1,
         brandName: "",
         genericName: "",
-        narcoticCountNeeded: false,
         locations: []
     }
 
@@ -41,7 +40,7 @@ export default function CreateMedicationPage() {
         setCurrentStage(stage);
     }
 
-    const onMedBasicInfo = async (id: number, brandName: string, genericName: string, narcoticCountNeeded: boolean) => {
+    const onMedBasicInfo = async (id: number, brandName: string, genericName: string) => {
         if (!id) {
             broadcastAnnouncement("Can't move to the next stage without entering med info first", Announcement.error)
             return
@@ -50,7 +49,6 @@ export default function CreateMedicationPage() {
         med.id = id
         med.brandName = brandName
         med.genericName = genericName
-        med.narcoticCountNeeded = narcoticCountNeeded
 
         // checking if new med
         if (id === -1) {
