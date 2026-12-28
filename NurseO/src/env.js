@@ -25,6 +25,9 @@ export const env = createEnv({
     Google_CLIENT_ID: z.string(),
     Google_CLIENT_SECRET: z.string(),
 
+    /** Experimental: writes draft charts from the encounter recordings */
+    GEMINI_API_KEY: z.string().optional(),
+
     TEST_ENV: z.string().toLowerCase().transform((x) => x === 'true').pipe(z.boolean()).optional(),
     Demo_Mode: z.string().toLowerCase().transform((x) => x === 'true').pipe(z.boolean()).optional()
   },
@@ -36,7 +39,8 @@ export const env = createEnv({
    */
   client: {
     NEXT_PUBLIC_basePath: z.string(),
-    NEXT_PUBLIC_domain: z.string()
+    NEXT_PUBLIC_domain: z.string(),
+    NEXT_PUBLIC_EXPERIMENTAL_RECORDING: z.string().optional()
   },
 
   /**
@@ -50,10 +54,12 @@ export const env = createEnv({
     NEXTAUTH_URL: process.env.NEXTAUTH_URL,
     Google_CLIENT_ID: process.env.Google_CLIENT_ID,
     Google_CLIENT_SECRET: process.env.Google_CLIENT_SECRET,
+    GEMINI_API_KEY: process.env.GEMINI_API_KEY,
     TEST_ENV: process.env.TEST_ENV,
     Demo_Mode: process.env.Demo_Mode,
     NEXT_PUBLIC_basePath: process.env.NEXT_PUBLIC_basePath,
-    NEXT_PUBLIC_domain: process.env.NEXT_PUBLIC_domain
+    NEXT_PUBLIC_domain: process.env.NEXT_PUBLIC_domain,
+    NEXT_PUBLIC_EXPERIMENTAL_RECORDING: process.env.NEXT_PUBLIC_EXPERIMENTAL_RECORDING
   },
   /**
    * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation. This is especially

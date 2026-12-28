@@ -8,7 +8,6 @@ import { TableCell, TableRow } from '~/components/common/ui/table';
 
 export type Props = {
     order: Order
-    showICD10Column?: boolean
 }
 
 export type State = {
@@ -44,9 +43,6 @@ export default class OrderEntry extends React.Component<Props, State> {
                             <RichTextViewer value={(this.props.order as CustomOrder).order} />
                         }
                     </TableCell>
-                    {this.props.showICD10Column ? <TableCell className="border-2 p-2 border-trueGray-200">
-                        {this.props.order.icd10?.description} {this.props.order.icd10?.code ? "(" + this.props.order.icd10?.code + ")" : null}
-                    </TableCell> : null}
                 </TableRow>
                 <Dialog open={this.state.isModalShown} onOpenChange={(s) => s === false ? this.onModalCloseHandler() : null}>
                     <DialogContent className="text-center font-bold w-[60vw]" >

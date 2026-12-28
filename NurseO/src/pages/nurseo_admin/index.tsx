@@ -1,4 +1,4 @@
-import { faBook, faBuilding, faIdCard, faPills, faGraduationCap } from "@fortawesome/free-solid-svg-icons";
+import { faBook, faBuilding, faIdCard, faPills, faGraduationCap, faMicrophone } from "@fortawesome/free-solid-svg-icons";
 import { DashboardNavCard } from "~/components/Admin/DashboardNavCard";
 import PageView from "./_PageView";
 import Link from "next/link";
@@ -42,6 +42,11 @@ export default function DashboardPage() {
                         <Link href={"nurseo_admin/studentTracker/"}>Student Tracker</Link>
                         <Link href={"nurseo_admin/liveMonitor/"}>Live Monitor</Link>
                     </DashboardNavCard>
+
+                    {env.NEXT_PUBLIC_EXPERIMENTAL_RECORDING === "true" ?
+                        <DashboardNavCard icon={faMicrophone} title="Encounters">
+                            <Link href={"nurseo_admin/encounters/"}>Review AI Charts</Link>
+                        </DashboardNavCard> : null}
                 </div>
 
             </div>

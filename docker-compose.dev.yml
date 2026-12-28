@@ -1,0 +1,21 @@
+# Database only, for running the app with "npm run dev". Not for production.
+# It has its own container and storage, so it never touches a real installation.
+#   Start:  docker compose -f docker-compose.dev.yml up -d
+#   Stop:   docker compose -f docker-compose.dev.yml stop
+name: nurseo-dev
+services:
+  db:
+    container_name: NurseO_Dev_DB
+    image: mariadb:lts
+    environment:
+      - MARIADB_ROOT_PASSWORD=devpassword
+      - MARIADB_DATABASE=NurseO
+    volumes:
+      - ./NurseO/prisma:/docker-entrypoint-initdb.d/:ro
+      - dev_db_data:/var/lib/mysql
+    ports:
+      # 127.0.0.1 keeps the database reachable from this computer only
+      - 127.0.0.1:3307:3306
+
+volumes:
+  dev_db_data:

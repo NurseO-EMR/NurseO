@@ -31,6 +31,25 @@ CREATE TABLE `Allergy` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
+CREATE TABLE `Chart_Draft` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `model` VARCHAR(191) NOT NULL,
+    `status` VARCHAR(191) NOT NULL,
+    `error` TEXT NULL,
+    `patient_id` INTEGER NULL,
+    `file` VARCHAR(255) NOT NULL,
+    `recorded_at` DATETIME(3) NOT NULL,
+    `template_id` INTEGER NULL,
+    `updated_at` DATETIME(3) NOT NULL,
+    `votes` INTEGER NOT NULL DEFAULT 0,
+
+    UNIQUE INDEX `Chart_Draft_file_model_key`(`file` ASC, `model` ASC),
+    INDEX `Chart_Draft_patient_id_fkey`(`patient_id` ASC),
+    INDEX `Chart_Draft_template_id_fkey`(`template_id` ASC),
+    PRIMARY KEY (`id` ASC)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
 CREATE TABLE `Course` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `name` VARCHAR(191) NOT NULL,
@@ -108,11 +127,14 @@ CREATE TABLE `Location` (
 -- CreateTable
 CREATE TABLE `Log` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
-    `patient_id` INTEGER NOT NULL,
+    `patient_id` INTEGER NULL,
     `userUID` VARCHAR(191) NOT NULL,
     `activity` TEXT NOT NULL,
     `timestamp` DATETIME(3) NOT NULL,
+    `log_type` VARCHAR(191) NOT NULL DEFAULT 'Info',
+    `ip_address` VARCHAR(191) NULL,
 
+    INDEX `Log_patient_id_fkey`(`patient_id` ASC),
     INDEX `Log_userUID_fkey`(`userUID` ASC),
     PRIMARY KEY (`id` ASC)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -175,7 +197,6 @@ CREATE TABLE `Medication` (
     `generic_name` VARCHAR(191) NOT NULL,
     `narcoti_count_needed` BOOLEAN NOT NULL,
 
-    UNIQUE INDEX `Medication_generic_name_key`(`generic_name` ASC),
     PRIMARY KEY (`id` ASC)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -229,6 +250,7 @@ CREATE TABLE `Patient` (
     `chief_complaint` VARCHAR(191) NULL,
     `code` VARCHAR(191) NOT NULL DEFAULT 'Full Code',
     `startDateTime` DATETIME(3) NULL,
+    `deleted` BOOLEAN NOT NULL DEFAULT false,
 
     INDEX `Patient_course_id_fkey`(`course_id` ASC),
     INDEX `Patient_studentUID_fkey`(`studentUID` ASC),
@@ -345,6 +367,12 @@ ALTER TABLE `Account` ADD CONSTRAINT `Account_userId_fkey` FOREIGN KEY (`userId`
 ALTER TABLE `Allergy` ADD CONSTRAINT `Allergy_patient_id_fkey` FOREIGN KEY (`patient_id`) REFERENCES `Patient`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE `Chart_Draft` ADD CONSTRAINT `Chart_Draft_patient_id_fkey` FOREIGN KEY (`patient_id`) REFERENCES `Patient`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Chart_Draft` ADD CONSTRAINT `Chart_Draft_template_id_fkey` FOREIGN KEY (`template_id`) REFERENCES `Patient`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE `Course_Location_Information` ADD CONSTRAINT `Course_Location_Information_course_id_fkey` FOREIGN KEY (`course_id`) REFERENCES `Course`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -361,6 +389,9 @@ ALTER TABLE `Flag` ADD CONSTRAINT `Flag_patient_id_fkey` FOREIGN KEY (`patient_i
 
 -- AddForeignKey
 ALTER TABLE `Immunization` ADD CONSTRAINT `Immunization_patient_id_fkey` FOREIGN KEY (`patient_id`) REFERENCES `Patient`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Log` ADD CONSTRAINT `Log_patient_id_fkey` FOREIGN KEY (`patient_id`) REFERENCES `Patient`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `Log` ADD CONSTRAINT `Log_userUID_fkey` FOREIGN KEY (`userUID`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;

@@ -3,6 +3,7 @@ import { type ReportType, type Gender, type MedicationOrder, type PatientChart, 
 import { copyPatient } from "./addPatientDB";
 import { signInState } from "~/types/flags";
 import { type Session } from "next-auth";
+import { TRPCError } from "@trpc/server";
 
 type patientMetaData = {
        id: number;
@@ -34,6 +35,10 @@ export async function isBarcodeUsedByPatient(db: PrismaClient, templatePatientBa
 }
 
 export async function getPatientByBarCode(ctx: Context, templatePatientBarCode: string, locationId: number, studentId: string, studentUID: string | undefined): Promise<PatientChart | null> {
+
+       // Every Case Study/Grad student sends the same studentId ("caseStudy"), only the Google session tells them apart.
+       // If the session expired we don't know whose chart to open, so ask them to sign in again
+       if (isGoogleSignIn(studentId) && !studentUID) throw new TRPCError({ code: "UNAUTHORIZED", message: "Your session has expired, please sign in again" })
 
        const metaData = await getPatientBasicInfoByBarCode(ctx.db, templatePatientBarCode, studentId, locationId, studentUID)
        if (!metaData) return null
@@ -128,11 +133,20 @@ export async function getPatientBasicInfoById(db: PrismaClient, patientId: numbe
        return patient[0]
 }
 
+// MySQL compares student_id case-insensitively, so this has to as well. Otherwise the badge "casestudy" would match Google charts
+function isGoogleSignIn(studentId: string) {
+       return studentId.toLowerCase() === signInState.caseStudy.toLowerCase()
+}
+
 async function getPatientBasicInfoByBarCode(db: PrismaClient, templatePatientBarCode: string, studentId: string, locationId: number, studentUID: string | undefined) {
 
        let patient: patientMetaData[] = []
 
        if (studentId.length > 0 && studentId !== signInState.anonymousSignIn.valueOf()) {
+              // Google sign-in: the chart belongs to the user. Badge sign-in: the chart belongs to the badge,
+              // regardless of whether someone is also signed in to Google on this browser
+              const ownerFilter = isGoogleSignIn(studentId) ? Prisma.sql`AND studentUID = ${studentUID}` : Prisma.empty
+
               patient = await db.$queryRaw<patientMetaData[]>`
               SELECT Patient.id , Patient.name, dob, age, gender, height, weight, time_hour, time_minute, lab_doc_url, imaging_url,
                      diagnosis, Patient.course_id, patient_bar_code, student_id, chief_complaint, code
@@ -142,9 +156,10 @@ async function getPatientBasicInfoByBarCode(db: PrismaClient, templatePatientBar
               WHERE Course_Location_Information.location_id = ${locationId}
               AND patient_bar_code = ${templatePatientBarCode} 
               AND student_id = ${studentId}
-              AND studentUID = ${studentUID}  
+              ${ownerFilter}
               AND template = false
               AND deleted = false
+              ORDER BY Patient.name DESC
               LIMIT 1;`
        }
 

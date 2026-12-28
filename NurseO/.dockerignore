@@ -13,6 +13,9 @@
 /prisma/db.sqlite-journal
 db.sqlite
 
+# encounter recordings
+/recordings/
+
 # next.js
 /.next/
 /out/

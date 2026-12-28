@@ -7,18 +7,21 @@ services:
       args:
         - NEXT_PUBLIC_basePath=${NEXT_PUBLIC_basePath}
         - NEXT_PUBLIC_domain=${NEXT_PUBLIC_domain}
+        - NEXT_PUBLIC_EXPERIMENTAL_RECORDING=${NEXT_PUBLIC_EXPERIMENTAL_RECORDING:-false}
     environment:
       - DATABASE_URL=${DATABASE_URL}
       - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
       - NEXTAUTH_URL=${NEXTAUTH_URL}
       - Google_CLIENT_ID=${Google_CLIENT_ID}
       - Google_CLIENT_SECRET=${Google_CLIENT_SECRET}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
       - TEST_ENV=false
       - Demo_Mode=false
       - NEXT_PUBLIC_basePath=${NEXT_PUBLIC_basePath}
       - NEXT_PUBLIC_domain=${NEXT_PUBLIC_domain}
     volumes:
       - ./logo.png:/app/public/logo.png
+      - ./NurseO/recordings:/app/recordings
     ports:
       - 3000:3000
       
@@ -31,6 +34,7 @@ services:
       - MARIADB_DATABASE=NurseO
     volumes:
       - ./NurseO/prisma:/docker-entrypoint-initdb.d/
+      - nurseo_db_data:/var/lib/mysql
 
   phpmyadmin:
     image: phpmyadmin
@@ -39,4 +43,7 @@ services:
       - 9090:80
     environment:
       - PMA_HOST=db
+
+volumes:
+  nurseo_db_data:
       

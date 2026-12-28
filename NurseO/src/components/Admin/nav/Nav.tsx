@@ -26,7 +26,7 @@ export function Nav() {
                 </Dropdown>
                 <Dropdown label="Locations">
                     <Link href="/nurseo_admin/locations/create">Create Location</Link>
-                    <Link href="/nurseo_admin/locations/view">View/Edit Locations</Link>
+                    <Link href="/nurseo_admin/locations">View/Edit Locations</Link>
                 </Dropdown>
 
                 <div>Hi {session.data?.user.name}</div>

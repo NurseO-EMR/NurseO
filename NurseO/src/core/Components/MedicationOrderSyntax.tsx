@@ -25,7 +25,6 @@ export function makeMedOrderString(order: MedicationOrder): string {
     ${routine} 
     ${order.PRNNote ?? ""} 
     ${order.notes ? `${order.notes}` : ""} 
-    ${order.icd10?.description ?? ""}
     `
 
     return stringOrder.replaceAll("\n", "").split(" ").filter(s => s.length > 0).join(" ")
